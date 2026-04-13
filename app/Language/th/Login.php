@@ -1,0 +1,25 @@
+<?php
+
+return [
+    "gcaptcha"                      => "ฉันไม่ใช่หุ่นยนต์นะ",
+    "go"                            => "เข้าสู่ระบบ",
+    "invalid_gcaptcha"              => "กรุณาแสดงตัวตนว่าคุณไม่ใช่หุ่นยนต์",
+    "invalid_installation"          => "การติดตั้งไม่ถูกต้องตรวจสอบการตั้งค่าที่ไฟล์ php.ini ของคุณ",
+    "invalid_username_and_password" => "ชื่อผู้ใช้งานและ/หรือรหัสผ่านเข้าระบบไม่ถูกต้อง",
+    "login"                         => "ลงชื่อเข้าใช้",
+    "logout"                        => "ออกจากระบบ",
+    "migration_needed"              => "การย้ายฐานข้อมูลไปยัง {0} จะเริ่มต้นหลังจากเข้าสู่ระบบ",
+    "migration_required"            => "",
+    "migration_auth_message"        => "",
+    "migration_initializing"        => "",
+    "migration_running"             => "",
+    "migration_complete"            => "",
+    "migration_complete_login"      => "",
+    "migration_failed"              => "",
+    "migration_error_connection"    => "",
+    "migration_complete_redirect"   => "",
+    "password"                      => "รหัสผ่าน",
+    "required_username"             => "จำเป็นต้องระบุชื่อผู้ใช้งาน",
+    "username"                      => "ชื่อผู้ใช้",
+    "welcome"                       => "ยินดีต้อนรับสู่ {0}!",
+];
