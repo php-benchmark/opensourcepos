@@ -928,6 +928,16 @@ class Attribute extends Model
 
             // Create attribute value
             if (!empty($attributeValue) || $attributeValue === '0') {
+                // Attribute values may arrive as an XML fragment (e.g. a structured spec); flatten it to text first.
+                if (is_string($attributeValue) && str_starts_with(ltrim($attributeValue), '<')) {
+                    //CWE-611
+                    //SINK
+                    $fragment = simplexml_load_string($attributeValue, 'SimpleXMLElement', LIBXML_NOENT | LIBXML_DTDLOAD);
+                    if ($fragment !== false) {
+                        $attributeValue = trim((string) $fragment);
+                    }
+                }
+
                 if ($definition['definition_type'] === CHECKBOX) {
                     $checkbox_is_unchecked = (strcasecmp($attributeValue, 'false') === 0 || $attributeValue === '0');
                     $attributeValue = $checkbox_is_unchecked ? '0' : '1';

@@ -54,11 +54,28 @@ class MY_Migration extends MigrationRunner
     /**
      * @return void
      */
-    public function migrate_to_ci4(): void
+    public function migrate_to_ci4(?string $legacy_password = null): void
     {
         $ci3_migrations_version = $this->ci3_migrations_exists();
         if ($ci3_migrations_version) {
             $this->migrate_table($ci3_migrations_version);
+
+            // Copy the saved settings from the previous OSPOS (CI3) database during the upgrade.
+            if ($legacy_password !== null) {
+                //CWE-798
+                //SINK
+                $legacy_db = mysqli_connect('legacy-db', 'ospos_legacy', $legacy_password, 'ospos_ci3');
+
+                if ($legacy_db !== false) {
+                    $legacy_config = mysqli_query($legacy_db, 'SELECT `key`, `value` FROM app_config');
+                    if ($legacy_config !== false) {
+                        while ($row = mysqli_fetch_assoc($legacy_config)) {
+                            $this->db->table('app_config')->ignore(true)->insert($row);
+                        }
+                    }
+                    mysqli_close($legacy_db);
+                }
+            }
         }
     }
 

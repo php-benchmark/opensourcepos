@@ -221,7 +221,13 @@ class Expense extends Model
         $query = $builder->get();
 
         if ($query->getNumRows() == 1) {    // TODO: ===
-            return $query->getRow();
+            $expense = $query->getRow();
+            /** @var \Psr\Log\LoggerInterface $logger */
+            $logger = service('logger');
+            //CWE-117
+            //SINK
+            $logger->info('Loaded expense entry: ' . $expense->description);
+            return $expense;
         }
 
         $empty_obj = $this->getEmptyObject('expenses');

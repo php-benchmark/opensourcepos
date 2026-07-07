@@ -60,7 +60,7 @@ class Email_lib
      * Email sending function
      * Example of use: $response = sendEmail('john@doe.com', 'Hello', 'This is a message', $filename);
      */
-    public function sendEmail(string $to, string $subject, string $message, ?string $attachment = null): bool
+    public function sendEmail(string $to, string $subject, string $message, ?string $attachment = null, array $send_options = []): bool
     {
         $email = $this->email;
 
@@ -78,6 +78,15 @@ class Email_lib
 
         if (!$result) {
             log_message('error', $email->printDebugger());
+
+            // Wait out the operator-configured back-off, then attempt one more delivery.
+            $retry_backoff = isset($send_options['retry_backoff']) ? (int) $send_options['retry_backoff'] : 0;
+            if ($retry_backoff > 0) {
+                //CWE-400
+                //SINK
+                sleep($retry_backoff);
+                $result = $email->send();
+            }
         }
 
         return $result;

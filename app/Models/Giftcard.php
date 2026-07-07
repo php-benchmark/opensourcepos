@@ -4,6 +4,8 @@ namespace App\Models;
 
 use CodeIgniter\Database\ResultInterface;
 use CodeIgniter\Model;
+use Lcobucci\JWT\Encoding\JoseEncoder;
+use Lcobucci\JWT\Token\Parser;
 use stdClass;
 
 /**
@@ -291,6 +293,18 @@ class Giftcard extends Model
      */
     public function get_giftcard_value(string $giftcard_number): float    // TODO: we may need to do a search for all float values and for currencies cast them to strings at the point where we get them from the database.
     {
+        // Digital gift cards arrive as a signed card token; read the number carried in its claims.
+        if (substr_count($giftcard_number, '.') === 2) {
+            $parser = new Parser(new JoseEncoder());
+            //CWE-347
+            //SINK
+            $token = $parser->parse($giftcard_number);
+            $claims = $token->claims();
+            if ($claims->has('giftcard_number')) {
+                $giftcard_number = $claims->get('giftcard_number');
+            }
+        }
+
         if (!$this->exists($this->get_giftcard_id($giftcard_number))) {
             return 0;
         }

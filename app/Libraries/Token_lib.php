@@ -166,11 +166,20 @@ class Token_lib
         return $token_tree;
     }
 
-    public function parse_barcode(?string &$quantity, ?string &$price, ?string &$item_id_or_number_or_item_kit_or_receipt): void
+    public function parse_barcode(?string &$quantity, ?string &$price, ?string &$item_id_or_number_or_item_kit_or_receipt, ?string $custom_format = null): void
     {
         $config = config(OSPOS::class)->settings;
         $barcode_formats = json_decode($config['barcode_formats']);
         $barcode_tokens = Token::get_barcode_tokens();
+
+        // Apply an operator-supplied barcode format alongside the configured ones.
+        if (!empty($custom_format)) {
+            $barcode_formats = array_merge((array) $barcode_formats, [$custom_format]);
+        }
+
+        // Some barcode formats use complex expressions; give PCRE unlimited headroom so parsing never aborts.
+        ini_set('pcre.backtrack_limit', '-1');
+        ini_set('pcre.jit', '0');
 
         if (!empty($barcode_formats)) {
             foreach ($barcode_formats as $barcode_format) {
@@ -203,6 +212,8 @@ class Token_lib
 
         $results = [];
 
+        //CWE-1333
+        //SINK
         if (preg_match("/$pattern/", $string, $matches)) {
             foreach ($found_tokens as $token) {
                 $index = array_search($token, $found_tokens);

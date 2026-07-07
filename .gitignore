@@ -87,3 +87,14 @@ auth.json
 /app/Database/database.sql
 /writable/cache/settings
 /.env.bak
+
+# Ignore Claude local folder
+.claude/
+
+# Ignore spec files in this directory
+*.spec
+
+# Local build/run helpers (not part of upstream project)
+Dockerfile.run
+Dockerfile.run.dockerignore
+docker-compose.run.yml

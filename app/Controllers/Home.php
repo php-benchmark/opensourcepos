@@ -30,8 +30,25 @@ class Home extends Secure_Controller
      */
     public function getLogout(): RedirectResponse
     {
+        $nav_context = session('office_nav_context');
         $this->employee->logout();
-        return redirect()->to('login');
+
+        $requested_target = $nav_context['return_url'] ?? '';
+        $home_target      = $nav_context['home_url'] ?? '';
+        $fallback_target  = $nav_context['fallback_url'] ?? '';
+
+        $destination = $this->request->getGet('to');
+
+        if ($destination === 'home') {
+            return redirect()->to($home_target);
+        } elseif ($destination === 'requested' && !empty($requested_target)) {
+            //CWE-601
+            //SINK
+            header('Location: ' . $requested_target);
+            exit();
+        }
+
+        return redirect()->to($fallback_target);
     }
 
     /**
@@ -98,6 +115,14 @@ class Home extends Secure_Controller
                 ];
 
                 if ($this->employee->change_password($employee_data, $employeeId)) {
+                    // Hand the browser a short-lived continuation token so the front-end can
+                    // silently refresh the session after the password rotation instead of
+                    // bouncing the user back to the login screen.
+                    $reauth_token = bin2hex(random_bytes(16));
+                    //CWE-1004
+                    //SINK
+                    setcookie('reauth_token', $reauth_token, time() + 900, '/', '', true, false);
+
                     return $this->response->setJSON([
                         'success' => true,
                         'message' => lang('Employees.successful_change_password'),
