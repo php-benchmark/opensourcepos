@@ -92,6 +92,18 @@
             </div>
 
             <div class="form-group form-group-sm">
+                <?= form_label(lang('Config.email_retry_delay'), 'email_retry_delay', ['class' => 'control-label col-xs-2']) ?>
+                <div class="col-xs-2">
+                    <?= form_input([
+                        'name'  => 'email_retry_delay',
+                        'id'    => 'email_retry_delay',
+                        'class' => 'form-control input-sm',
+                        'value' => $config['email_retry_delay'] ?? ''
+                    ]) ?>
+                </div>
+            </div>
+
+            <div class="form-group form-group-sm">
                 <?= form_label(lang('Config.email_smtp_user'), 'smtp_user', ['class' => 'control-label col-xs-2']) ?>
                 <div class="col-xs-4">
                     <div class="input-group">

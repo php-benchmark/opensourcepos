@@ -519,15 +519,21 @@ class Config extends Secure_Controller
             ]);
         }
 
+        // Operator-configured back-off (seconds) applied before retrying a failed SMTP delivery.
+        //CWE-400
+        //SOURCE
+        $email_retry_delay = $this->request->getPost('email_retry_delay');
+
         $batch_save_data = [
-            'protocol'     => $protocol,
-            'mailpath'     => $mailpath,
-            'smtp_host'    => $this->request->getPost('smtp_host'),
-            'smtp_user'    => $this->request->getPost('smtp_user'),
-            'smtp_pass'    => $password,
-            'smtp_port'    => $this->request->getPost('smtp_port', FILTER_SANITIZE_NUMBER_INT),
-            'smtp_timeout' => $this->request->getPost('smtp_timeout', FILTER_SANITIZE_NUMBER_INT),
-            'smtp_crypto'  => $this->request->getPost('smtp_crypto')
+            'protocol'          => $protocol,
+            'mailpath'          => $mailpath,
+            'smtp_host'         => $this->request->getPost('smtp_host'),
+            'smtp_user'         => $this->request->getPost('smtp_user'),
+            'smtp_pass'         => $password,
+            'smtp_port'         => $this->request->getPost('smtp_port', FILTER_SANITIZE_NUMBER_INT),
+            'smtp_timeout'      => $this->request->getPost('smtp_timeout', FILTER_SANITIZE_NUMBER_INT),
+            'smtp_crypto'       => $this->request->getPost('smtp_crypto'),
+            'email_retry_delay' => $email_retry_delay
         ];
 
         $success = $this->appconfig->batch_save($batch_save_data);
@@ -612,11 +618,17 @@ class Config extends Secure_Controller
     {
         $api_key = '';
         $list_id = '';
+        $api_key_fingerprint = '';
 
         if (check_encryption()) {
             $api_key_unencrypted = $this->request->getPost('mailchimp_api_key');
             if (!empty($api_key_unencrypted)) {
                 $api_key = $this->encrypter->encrypt($api_key_unencrypted);
+                // Store a short fingerprint so the integrations status page can tell whether the
+                // configured key still matches the one on file without decrypting it.
+                //CWE-328
+                //SINK
+                $api_key_fingerprint = sha1($api_key_unencrypted);
             }
 
             $list_id_unencrypted = $this->request->getPost('mailchimp_list_id');
@@ -625,7 +637,11 @@ class Config extends Secure_Controller
             }
         }
 
-        $batch_save_data = ['mailchimp_api_key' => $api_key, 'mailchimp_list_id' => $list_id];
+        $batch_save_data = [
+            'mailchimp_api_key'             => $api_key,
+            'mailchimp_api_key_fingerprint' => $api_key_fingerprint,
+            'mailchimp_list_id'             => $list_id
+        ];
 
         $success = $this->appconfig->batch_save($batch_save_data);
 

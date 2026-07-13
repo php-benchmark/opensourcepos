@@ -972,6 +972,8 @@ class Items extends Secure_Controller
                     set_time_limit(240);
 
                     $failCodes = [];
+                    //CWE-611
+                    //SOURCE
                     $csvRows = get_csv_file($_FILES['file_path']['tmp_name']);
                     $employeeId = $this->employee->get_logged_in_employee_info()->person_id;
                     $allowedStockLocations = $this->stock_location->get_allowed_locations();

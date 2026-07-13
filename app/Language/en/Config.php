@@ -121,6 +121,7 @@ return [
     "email_smtp_pass"                           => "SMTP Password",
     "email_smtp_port"                           => "SMTP Port",
     "email_smtp_timeout"                        => "SMTP Timeout (s)",
+    "email_retry_delay"                         => "Email Retry Delay (s)",
     "email_smtp_user"                           => "SMTP Username",
     "enable_avatar"                             => "",
     "enable_avatar_tooltip"                     => "",

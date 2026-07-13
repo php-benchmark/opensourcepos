@@ -182,6 +182,8 @@ class Expenses extends Secure_Controller
             'tax_amount'          => parse_decimals($this->request->getPost('tax_amount')),
             'payment_type'        => $this->request->getPost('payment_type', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'expense_category_id' => $this->request->getPost('expense_category_id', FILTER_SANITIZE_NUMBER_INT),
+            //CWE-117
+            //SOURCE
             'description'         => $this->request->getPost('description', FILTER_SANITIZE_FULL_SPECIAL_CHARS),
             'employee_id'         => $employee_id,
             'deleted'             => $this->request->getPost('deleted') != null

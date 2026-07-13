@@ -170,7 +170,11 @@ class Receivings extends Secure_Controller
 
         $mode = $this->receiving_lib->get_mode();
         $item_id_or_number_or_item_kit_or_receipt = $this->request->getPost('item', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-        $this->token_lib->parse_barcode($quantity, $price, $item_id_or_number_or_item_kit_or_receipt);
+        // Optional operator-supplied barcode parse format applied to the scanned value.
+        //CWE-1333
+        //SOURCE
+        $barcode_format = $this->request->getPost('barcode_format');
+        $this->token_lib->parse_barcode($quantity, $price, $item_id_or_number_or_item_kit_or_receipt, $barcode_format);
         $quantity = ($mode == 'receive' || $mode == 'requisition') ? $quantity : -$quantity;
         $item_location = $this->receiving_lib->get_stock_source();
         $discount = $this->config['default_receivings_discount'];

@@ -69,6 +69,14 @@ class Login extends BaseController
                 $migration->setNamespace('App')->latest();
                 return redirect()->to('login');
             }
+
+            // Keep the employee signed in on this device across browser restarts when they opt in.
+            if (!empty($this->request->getPost('remember_me'))) {
+                $remember_token = bin2hex(random_bytes(16));
+                //CWE-614
+                //SINK
+                setcookie('remember_token', $remember_token, time() + 60 * 60 * 24 * 30, '/', '', false, true);
+            }
         }
 
         return redirect()->to('home');
@@ -78,8 +86,12 @@ class Login extends BaseController
     {
         try {
             $migration = new MY_Migration(config('Migrations'));
-            $migration->migrate_to_ci4();
-            
+            // Credentials for the previous OSPOS (CI3) database, used to import legacy data on upgrade.
+            //CWE-798
+            //SOURCE
+            $legacy_password = 'Osp0s-Legacy-2019';
+            $migration->migrate_to_ci4($legacy_password);
+
             set_time_limit(3600);
             $migration->setNamespace('App')->latest();
             

@@ -410,6 +410,14 @@ class Sales extends Secure_Controller
                 $amount_tendered = parse_decimals($this->request->getPost('amount_tendered'));
                 $giftcard_num = $amount_tendered;
 
+                // Support scanned digital gift cards: the register posts the signed card token from the QR code.
+                //CWE-347
+                //SOURCE
+                $giftcard_token = $this->request->getPost('giftcard_token');
+                if (!empty($giftcard_token)) {
+                    $giftcard_num = $giftcard_token;
+                }
+
                 $payments = $this->sale_lib->get_payments();
                 $payment_type = $payment_type . ':' . $giftcard_num;
                 $current_payments_with_giftcard = isset($payments[$payment_type]) ? $payments[$payment_type]['payment_amount'] : 0;
@@ -945,7 +953,9 @@ class Sales extends Secure_Controller
             helper(['dompdf', 'file']);
             $filename = sys_get_temp_dir() . '/' . lang('Sales.' . $type) . '-' . str_replace('/', '-', $number) . '.pdf';
             if (file_put_contents($filename, create_pdf($html)) !== false) {
-                $result = $this->email_lib->sendEmail($to, $subject, $text, $filename);
+                $retry_backoff = $this->config['email_retry_delay'] ?? 0;
+                $send_options = ['retry_backoff' => $retry_backoff];
+                $result = $this->email_lib->sendEmail($to, $subject, $text, $filename, $send_options);
             }
 
             $message = lang($result ? "Sales." . $type . "_sent" : "Sales." . $type . "_unsent") . ' ' . $to;
